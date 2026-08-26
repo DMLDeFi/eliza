@@ -3,7 +3,7 @@
  * lazy Drizzle query construction, database-adapter validation, and strict
  * extraction of supported driver row shapes.
  */
-import { ElizaError } from "../errors.js";
+import { ElizaError } from "@elizaos/core/errors";
 
 export type RawSqlQuery = {
 	queryChunks: Array<{ value?: unknown }>;

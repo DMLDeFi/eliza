@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Stages the canonical mobile background runner into Android and iOS package
- * locations and rejects any checked-in platform copy that drifts from it.
+ * Stages the canonical mobile background runner into the app public tree and
+ * Android/iOS package locations, rejecting any executable copy that drifts.
  */
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -9,7 +9,10 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 
-const appCoreRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const appCoreRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
 
 export const MOBILE_TASK_RUNNER_SOURCE = path.join(
   appCoreRoot,
@@ -17,6 +20,7 @@ export const MOBILE_TASK_RUNNER_SOURCE = path.join(
 );
 
 export const MOBILE_TASK_RUNNER_TARGETS = [
+  path.resolve(appCoreRoot, "../app/public/runners/eliza-tasks.js"),
   path.join(
     appCoreRoot,
     "platforms/android/app/src/main/assets/runners/eliza-tasks.js",
@@ -69,6 +73,8 @@ if (isMain) {
     console.log("Mobile task runner assets match the canonical source.");
   } else {
     await syncMobileTaskRunnerAssets();
-    console.log("Staged the canonical mobile task runner for Android and iOS.");
+    console.log(
+      "Staged every executable copy of the canonical mobile task runner.",
+    );
   }
 }

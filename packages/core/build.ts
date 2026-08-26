@@ -840,7 +840,7 @@ export async function buildNode(
 			outdir: "dist/node",
 			target: "node",
 			format: "esm",
-			external: nodeExternals,
+			external: [...nodeExternals, "@elizaos/core/errors"],
 			sourcemap: true,
 			minify: false,
 			generateDts: false,
@@ -1683,6 +1683,25 @@ async function verifyPackedEdgeContract(): Promise<void> {
 			env: consumerEnv,
 		});
 
+		await fs.writeFile(
+			join(contractRoot, "raw-sql-error-identity-consumer.mjs"),
+			[
+				'import { ElizaError, isElizaError } from "@elizaos/core/errors";',
+				'import { extractRawSqlRows } from "@elizaos/core/raw-sql";',
+				"let thrown;",
+				'try { extractRawSqlRows({ invalid: true }, { subsystem: "packed-contract" }); } catch (error) { thrown = error; }',
+				'if (!(thrown instanceof ElizaError)) throw new Error("raw-SQL leaf uses a distinct ElizaError constructor");',
+				'if (!isElizaError(thrown)) throw new Error("raw-SQL leaf error is not recognized by the root guard");',
+				'if (thrown.code !== "RAW_SQL_RESULT_SHAPE_INVALID") throw new Error("raw-SQL leaf emitted the wrong error code");',
+				"",
+			].join("\n"),
+			"utf8",
+		);
+		await execFileAsync("node", ["raw-sql-error-identity-consumer.mjs"], {
+			cwd: contractRoot,
+			env: consumerEnv,
+		});
+
 		const viteCli = join(
 			process.cwd(),
 			"../../node_modules/@elizaos/vitest-vite/bin/vite.js",
@@ -1742,7 +1761,7 @@ async function verifyPackedEdgeContract(): Promise<void> {
 			});
 		}
 		console.log(
-			"✅ Packed Node, browser-condition, and exact-flat Vite consumers verified",
+			"✅ Packed Node, raw-SQL identity, browser-condition, and exact-flat Vite consumers verified",
 		);
 	} finally {
 		await execFileAsync("node", [RM_RECURSIVE_SCRIPT, contractRoot], {
