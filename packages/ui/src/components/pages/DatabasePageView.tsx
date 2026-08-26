@@ -7,6 +7,12 @@
 
 import type { ReactNode } from "react";
 import { useAgentElement } from "../../agent-surface";
+import {
+  FramedPage,
+  FramedPageBody,
+  FramedPageHeader,
+  FramedPageNavigation,
+} from "../../layouts/framed-page";
 import { useAppSelector } from "../../state";
 import { SegmentedControl } from "../ui/segmented-control";
 import { DynamicViewLoader } from "../views/DynamicViewLoader";
@@ -49,7 +55,7 @@ function DatabaseTabButton({
 }
 
 export function DatabasePageView({
-  contentHeader,
+  contentHeader: _contentHeader,
 }: {
   contentHeader?: ReactNode;
 } = {}) {
@@ -95,30 +101,29 @@ export function DatabasePageView({
     </>
   );
 
-  // Each sub-view owns its own PageLayout + Sidebar.
-  // contentHeader and leftNav are passed through so the layout is uniform.
+  let content: ReactNode;
   if (databaseSubTab === "media") {
-    return (
-      <ShellViewAgentSurface viewId="database">
-        <MediaGalleryView leftNav={leftNav} contentHeader={contentHeader} />
-      </ShellViewAgentSurface>
+    content = <MediaGalleryView />;
+  } else if (databaseSubTab === "vectors") {
+    content = (
+      <DynamicViewLoader
+        bundleUrl={VECTOR_BROWSER_BUNDLE_URL}
+        componentExport={VECTOR_BROWSER_COMPONENT_EXPORT}
+        viewId="vector-browser"
+      />
     );
-  }
-  if (databaseSubTab === "vectors") {
-    return (
-      <ShellViewAgentSurface viewId="database">
-        <DynamicViewLoader
-          bundleUrl={VECTOR_BROWSER_BUNDLE_URL}
-          componentExport={VECTOR_BROWSER_COMPONENT_EXPORT}
-          viewId="vector-browser"
-          viewProps={{ leftNav, contentHeader }}
-        />
-      </ShellViewAgentSurface>
-    );
+  } else {
+    content = <DatabaseView />;
   }
   return (
     <ShellViewAgentSurface viewId="database">
-      <DatabaseView leftNav={leftNav} contentHeader={contentHeader} />
+      <FramedPage>
+        <FramedPageHeader title="Databases" />
+        <FramedPageNavigation>{leftNav}</FramedPageNavigation>
+        <FramedPageBody scroll="view" padded={false}>
+          {content}
+        </FramedPageBody>
+      </FramedPage>
     </ShellViewAgentSurface>
   );
 }

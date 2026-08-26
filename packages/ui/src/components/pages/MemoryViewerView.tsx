@@ -39,6 +39,11 @@ import type { RelationshipsPersonSummary } from "../../api/client-types-relation
 import { dispatchChatOpen } from "../../events";
 import { getCached, setCached } from "../../hooks/resource-cache";
 import { useIntervalWhenDocumentVisible } from "../../hooks/useDocumentVisibility";
+import {
+  FramedPage,
+  FramedPageBody,
+  FramedPageHeader,
+} from "../../layouts/framed-page";
 import { PageLayout } from "../../layouts/page-layout/page-layout";
 import { useWorkspaceMobileSidebarHeader } from "../../layouts/workspace-layout/workspace-mobile-sidebar-controls.hooks";
 import { WorkspaceMobileSidebarScope } from "../../layouts/workspace-layout/workspace-mobile-sidebar-scope";
@@ -54,7 +59,6 @@ import { PagePanel } from "../composites/page-panel";
 import { MetaPill } from "../composites/page-panel/page-panel-header";
 import { SidebarPanel } from "../composites/sidebar/sidebar-panel";
 import { AppPageSidebar } from "../shared/AppPageSidebar";
-import { ViewHeader } from "../shared/ViewHeader";
 import { ViewHeaderSidebarTrigger } from "../shared/ViewHeaderSidebarTrigger";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
@@ -1182,17 +1186,17 @@ export function MemoryViewerView({
 
   return (
     <ShellViewAgentSurface viewId="memories">
-      <div className="flex h-full min-h-0 w-full flex-col">
-        <ViewHeader
+      <FramedPage>
+        <FramedPageHeader
           title={t("memoryviewer.title", { defaultValue: "Memories" })}
-          right={
+          actions={
             <ViewHeaderSidebarTrigger
               control={mobileSidebarHeader.control}
               className={MEMORY_FOCUS_CLASS}
             />
           }
         />
-        <div className="flex min-h-0 flex-1 overflow-hidden">
+        <FramedPageBody scroll="view" padded={false}>
           <WorkspaceMobileSidebarScope controls={mobileSidebarHeader.controls}>
             <PageLayout
               sidebar={sidebar}
@@ -1245,8 +1249,8 @@ export function MemoryViewerView({
               </div>
             </PageLayout>
           </WorkspaceMobileSidebarScope>
-        </div>
-      </div>
+        </FramedPageBody>
+      </FramedPage>
     </ShellViewAgentSurface>
   );
 }
